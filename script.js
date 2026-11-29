@@ -574,19 +574,24 @@
 
     /* Skip boot / press any key */
     var booted = false;
-    function doBoot() {
+    function finishBoot() {
+      showMainContent();
+      buildExplorer("C:\\");
+      log("ASTRA-97 Recovery OS — Type HELP for commands.");
+      if (retryCount >= 3) {
+        log("");
+        log("Note: You have retried " + retryCount + " time(s).");
+        log("Have you tried turning it off and on again?");
+      }
+    }
+    function doBoot(immediate) {
       if (booted) return;
       booted = true;
-      runBoot(function () {
-        showMainContent();
-        buildExplorer("C:\\");
-        log("ASTRA-97 Recovery OS — Type HELP for commands.");
-        if (retryCount >= 3) {
-          log("");
-          log("Note: You have retried " + retryCount + " time(s).");
-          log("Have you tried turning it off and on again?");
-        }
-      });
+      if (immediate) {
+        finishBoot();
+      } else {
+        runBoot(finishBoot);
+      }
     }
 
     /* Reduced motion: skip animation entirely */
@@ -595,14 +600,14 @@
       if (skipBtn) skipBtn.classList.add("is-hidden");
       /* Remove animation classes */
       document.querySelectorAll(".boot-line.anim").forEach(function (el) { el.classList.remove("anim"); });
-      doBoot();
+      doBoot(true);
     } else {
       if (skipBtn) {
-        skipBtn.addEventListener("click", doBoot);
-        skipBtn.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") doBoot(); });
+        skipBtn.addEventListener("click", function () { doBoot(true); });
+        skipBtn.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") doBoot(true); });
       }
       /* Auto-advance after animation delay */
-      setTimeout(doBoot, 2200);
+      setTimeout(function () { doBoot(false); }, 2200);
     }
 
     /* Command form */
