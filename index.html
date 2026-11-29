@@ -3,47 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My Digital Junk Drawer</title>
-  <meta name="description" content="A retro personal site. My digital junk drawer — help put things back when they fall out.">
-  <meta property="og:title" content="My Digital Junk Drawer">
-  <meta property="og:description" content="A retro personal site — help put things back when they fall out.">
-  <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="My Digital Junk Drawer">
-  <meta name="twitter:description" content="A retro personal site — help put things back when they fall out.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='22' height='14' x='5' y='9' fill='%23F5A623' rx='2'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%231A1A1A'/%3E%3C/svg%3E">
+  <title>A:\ — 1985 PC Terminal</title>
+  <meta name="description" content="A 1985 IBM-style PC terminal running on drive A:. Directory of personal files.">
   <link rel="stylesheet" href="/style.css">
+  <script defer src="/script.js"></script>
 </head>
 <body data-page="home">
   <a href="#main" class="skip-link">Skip to content</a>
   <header>
-    <p class="site-name">My Digital Junk Drawer</p>
+    <p class="site-name">IBM PERSONAL COMPUTER DOS VERSION 3.30 — DRIVE A:\</p>
   </header>
   <main id="main">
-    <h1>My Digital Junk Drawer</h1>
-    <p>Welcome to my digital junk drawer — a little corner of the web where I keep odds and ends. Some of them still work. Others are waiting to be found.</p>
-    <p>Items in the drawer: 5. Missing: 2.</p>
-    <ul>
-      <li class="slip"><a href="/about.html" class="link-btn">About me</a> — I stretch to hold things together, though my snap is gone.</li>
-      <li class="slip slip--lost"><a href="/projects.html" class="link-btn">Projects</a> <span class="slip__tag">404 on purpose</span> — I was fully charged once. These days I just sit here.</li>
-      <li class="slip"><a href="/notes.html" class="link-btn">Notes</a> — I unlock nothing at all, but I jingle nicely in the pocket.</li>
-      <li class="slip slip--lost"><a href="/links.html" class="link-btn">Links</a> <span class="slip__tag">404 on purpose</span> — I list restaurants that no longer deliver to this address.</li>
-      <li class="slip"><a href="/archive.html" class="link-btn">Archive</a> — I struck once and made light. Now I’m just the cover.</li>
-    </ul>
-    <p>Two slips carry the missing mark.</p>
+    <div class="boot-sequence">
+      <p class="boot-line">640 KB OK</p>
+      <p class="boot-line">DISK BOOT: DRIVE A: READY</p>
+    </div>
+
+    <h1>A:\</h1>
+    <p>Volume in drive A has no label. Directory of A:\</p>
+
+    <table class="dir-table">
+      <thead>
+        <tr>
+          <th scope="col">NAME</th>
+          <th scope="col">EXT</th>
+          <th scope="col">BYTES</th>
+          <th scope="col">COMMAND</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ABOUT</td>
+          <td>HTM</td>
+          <td>1,024</td>
+          <td><a href="/about.html" class="link-btn">ABOUT.HTM</a></td>
+        </tr>
+        <tr>
+          <td>NOTES</td>
+          <td>HTM</td>
+          <td>1,024</td>
+          <td><a href="/notes.html" class="link-btn">NOTES.HTM</a></td>
+        </tr>
+        <tr>
+          <td>ARCHIVE</td>
+          <td>HTM</td>
+          <td>1,024</td>
+          <td><a href="/archive.html" class="link-btn">ARCHIVE.HTM</a></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="secondary-text">3 File(s)  3,072 bytes  359,424 bytes free.</p>
   </main>
   <footer>
-    <p>You are visitor 000412</p>
-    <p>Best viewed in any browser, even the one you are using.</p>
-    <button type="button" id="secret-open" class="btn">? secret</button>
+    <p>A 5.25-inch double-density diskette is in drive A:.</p>
+    <div class="fkey-bar">
+      <span>[F1 HELP]</span>
+      <span>[F3 DIR]</span>
+      <span>[F10 HOME]</span>
+    </div>
   </footer>
-  <dialog id="secret" aria-labelledby="secret-title">
-    <h2 id="secret-title">Secret compartment</h2>
-    <p>You found the hidden compartment at the back of the drawer. There's nothing here but a bent paperclip and a good memory.</p>
-    <form method="dialog">
-      <button class="btn" type="submit">Close</button>
-    </form>
-  </dialog>
-  <script src="/script.js"></script>
 </body>
 </html>
