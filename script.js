@@ -1,300 +1,406 @@
 (function () {
   "use strict";
 
-  // Jokes shown at the bottom of the drawer after the missing item is put back.
-  const BOTTOM_OF_DRAWER = [
-    "A dead battery that still believes in you.",
-    "One chopstick without its partner.",
-    "A takeout menu from 2019.",
-    "A warranty for something you no longer own.",
-    "A rubber band that lost its snap.",
-    "A key that fits no lock.",
-    "A matchbook with a single strike.",
-    "A pen that ran out of ink.",
-    "A loose button from a lost coat.",
-    "A receipt for a purchase you forgot."
+  // Mark JS capability on body
+  document.body.classList.add("js");
+
+  var REAL_PAGES = [
+    { name: "ABOUT.HTM", path: "/about.html", desc: "Operator background and records" },
+    { name: "NOTES.HTM", path: "/notes.html", desc: "Technical system reminders" },
+    { name: "ARCHIVE.HTM", path: "/archive.html", desc: "Historic records and cluster logs" },
+    { name: "INDEX.HTM", path: "/", desc: "Drive root directory" }
   ];
 
-  var page = document.body.dataset.page;
-
-  // Home page: secret compartment dialog (easter egg).
-  function initHome() {
-    var secret = document.getElementById("secret");
-    var secretOpen = document.getElementById("secret-open");
-
-    // No native dialog support: hide the trigger and do nothing else.
-    if (typeof secret.showModal !== "function") {
-      if (secretOpen) {
-        secretOpen.classList.add("is-hidden");
-      }
-      return;
+  // 1. readPath(): pathname + search, safe decodeURIComponent, 60 code points via Array.from, uppercase, DOS-style name with backslashes, odd characters to "_", empty path to A:\UNNAMED.HTM. textContent only.
+  function readPath() {
+    var raw = window.location.pathname + window.location.search;
+    var decoded;
+    try {
+      decoded = decodeURIComponent(raw);
+    } catch (e) {
+      decoded = raw;
     }
 
-    var lastActive = null;
-    var keyBuffer = "";
-
-    function openSecret() {
-      if (secret.open) {
-        return;
-      }
-      lastActive = document.activeElement;
-      secret.showModal();
+    if (!decoded || decoded === "/") {
+      return "A:\\UNNAMED.HTM";
     }
 
-    function restoreFocus() {
-      if (lastActive && document.contains(lastActive)) {
-        lastActive.focus();
-      }
-      lastActive = null;
+    // Limit to 60 code points
+    var pts = Array.from(decoded);
+    if (pts.length > 60) {
+      decoded = pts.slice(0, 60).join("");
     }
 
-    secretOpen.addEventListener("click", openSecret);
-    secret.addEventListener("close", restoreFocus);
+    // Uppercase
+    decoded = decoded.toUpperCase();
 
-    document.addEventListener("keydown", function (event) {
-      if (event.ctrlKey || event.metaKey || event.altKey) {
-        return;
+    // Convert forward slashes to backslashes
+    var dosPath = decoded.replace(/\//g, "\\");
+
+    // Replace odd characters (not A-Z, 0-9, backslash, period, hyphen, underscore) with "_"
+    dosPath = dosPath.replace(/[^A-Z0-9\\._-]/g, "_");
+
+    // Ensure leading A:\
+    if (dosPath.charAt(0) === "\\") {
+      dosPath = "A:" + dosPath;
+    } else if (dosPath.indexOf("A:\\") !== 0) {
+      dosPath = "A:\\" + dosPath;
+    }
+
+    // If it ends with backslash, append UNNAMED.HTM
+    if (dosPath.slice(-1) === "\\") {
+      dosPath += "UNNAMED.HTM";
+    }
+
+    return dosPath;
+  }
+
+  // Calculate similarity between two strings
+  function similarity(s1, s2) {
+    var longer = s1.length > s2.length ? s1 : s2;
+    var shorter = s1.length > s2.length ? s2 : s1;
+    if (longer.length === 0) return 1.0;
+    
+    // Count common character bigrams
+    var matches = 0;
+    for (var i = 0; i < shorter.length - 1; i++) {
+      if (longer.indexOf(shorter.substr(i, 2)) !== -1) {
+        matches++;
       }
-      var target = event.target;
-      if (
-        target.tagName === "INPUT" ||
-        target.tagName === "TEXTAREA" ||
-        target.isContentEditable
-      ) {
-        return;
-      }
-      if (event.key === "?") {
-        openSecret();
-        return;
-      }
-      var ch = event.key.toLowerCase();
-      if (/^[a-z]$/.test(ch)) {
-        keyBuffer = (keyBuffer + ch).slice(-4);
-        if (keyBuffer === "junk") {
-          keyBuffer = "";
-          openSecret();
+    }
+    var score = Math.round((matches / Math.max(1, longer.length - 1)) * 100);
+    return Math.min(99, Math.max(12, score));
+  }
+
+  // Audio synthesis: WebAudio beeps under 0.15s, created only after user gesture
+  var soundEnabled = false;
+  var audioCtx = null;
+
+  function playBeep(freq, dur) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
         }
       }
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = "square";
+      osc.frequency.value = freq || 440;
+      gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (dur || 0.08));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (dur || 0.08));
+    } catch (e) {
+      // Audio not supported or blocked
+    }
+  }
+
+  // Only run interactive terminal and 404 handlers if data-page="404"
+  var page = document.body.dataset.page;
+  if (page !== "404") {
+    return;
+  }
+
+  // DOM Elements
+  var terminalOut = document.getElementById("terminal-out");
+  var cmdInput = document.getElementById("cmd-input");
+  var promptForm = document.getElementById("prompt-form");
+  var soundBtn = document.getElementById("sound-btn");
+  var btnRetry = document.getElementById("btn-retry");
+  var bootSeq = document.querySelector(".boot-sequence");
+
+  // Output logging (role="log", aria-live="polite", capped at 50 lines)
+  var lineBuffer = [];
+
+  function printLine(text) {
+    lineBuffer.push(text);
+    if (lineBuffer.length > 50) {
+      lineBuffer.shift();
+    }
+    if (terminalOut) {
+      terminalOut.textContent = lineBuffer.join("\n");
+      terminalOut.scrollTop = terminalOut.scrollHeight;
+    }
+  }
+
+  function clearTerminal() {
+    lineBuffer = [];
+    if (terminalOut) {
+      terminalOut.textContent = "";
+    }
+  }
+
+  // 6. Visit counter in localStorage (try/catch, never required). Visit 3+ adds one boot line
+  try {
+    var visits = parseInt(localStorage.getItem("disk404_visits") || "0", 10) + 1;
+    localStorage.setItem("disk404_visits", visits.toString());
+    if (visits >= 3 && bootSeq) {
+      var visitP = document.createElement("p");
+      visitP.className = "boot-line";
+      visitP.textContent = "Disk label: DISK_404. This disk has been read " + visits + " times. Welcome back, operator.";
+      bootSeq.appendChild(visitP);
+    }
+  } catch (e) {
+    // Storage restricted
+  }
+
+  // 4. Retry counter in sessionStorage (try/catch)
+  var retryCount = 0;
+  try {
+    retryCount = parseInt(sessionStorage.getItem("disk404_retries") || "0", 10);
+  } catch (e) {
+    retryCount = 0;
+  }
+
+  function updateRetryDisplay() {
+    if (!btnRetry) return;
+    if (retryCount === 1) {
+      printLine("Drive not ready. Retrying.");
+    } else if (retryCount === 2) {
+      printLine("Still not there.");
+    } else if (retryCount >= 3) {
+      printLine("Have you tried blowing on the disk?");
+      btnRetry.textContent = "Blow on disk";
+    }
+  }
+
+  if (btnRetry) {
+    btnRetry.addEventListener("click", function (e) {
+      try {
+        retryCount++;
+        sessionStorage.setItem("disk404_retries", retryCount.toString());
+      } catch (err) {
+        // Storage restricted
+      }
+      playBeep(300, 0.12);
+      updateRetryDisplay();
     });
   }
 
-  if (page === "404") {
-    // Mark the page as JS-capable so the drawer graphic and drag
-    // instruction only show when interaction is actually available.
-    document.body.classList.add("js");
-
-    // One boolean state variable: is the missing item already back inside?
-    // Prevents putBack from running twice on rapid clicks or drags.
-    var isInside = false;
-    // Index of the last joke shown, so the next reset never repeats it.
-    var lastJokeIndex = null;
-
-    var fallenItem = document.getElementById("fallen-item");
-    var drawer = document.getElementById("drawer");
-    var liveRegion = document.getElementById("live");
-    var drawerJoke = document.getElementById("drawer-joke");
-    var tryAgainBtn = document.querySelector("button.btn");
-    var successMsg = document.querySelector("#main > p.is-hidden");
-
-    // Read the missing URL from the address bar, safely.
-    function readPath() {
-      var raw = window.location.pathname + window.location.search;
-      var text;
-      try {
-        text = decodeURIComponent(raw);
-      } catch (err) {
-        text = raw;
-      }
-      if (!text) {
-        text = "an unnamed page";
-      }
-      // Truncate by code points (not bytes) so emoji and unicode stay whole.
-      var chars = Array.from(text);
-      if (chars.length > 80) {
-        text = chars.slice(0, 80).join("") + "\u2026";
-      }
-      return text;
-    }
-
-    // Create the draggable slip that holds the missing URL.
-    function renderSlip(text) {
-      fallenItem.textContent = "";
-      var slip = document.createElement("button");
-      slip.type = "button";
-      slip.className = "slip slip--fallen";
-      slip.textContent = text;
-      slip.setAttribute("aria-label", "Put " + text + " back in the drawer");
-      fallenItem.appendChild(slip);
-      enableDrag(slip);
-      return slip;
-    }
-
-    // Hit-test the pointer against the drawer's bounding box.
-    function isOverDrawer(x, y) {
-      var rect = drawer.getBoundingClientRect();
-      return (
-        x >= rect.left &&
-        x <= rect.right &&
-        y >= rect.top &&
-        y <= rect.bottom
-      );
-    }
-
-    // Wire pointer drag behavior onto the fallen slip.
-    function enableDrag(slip) {
-      var startX = 0;
-      var startY = 0;
-      var hasMoved = false;
-      var dragged = false;
-
-      function onPointerDown(event) {
-        slip.setPointerCapture(event.pointerId);
-        startX = event.clientX;
-        startY = event.clientY;
-        hasMoved = false;
-        dragged = false;
-        slip.style.setProperty("--drag-x", "0px");
-        slip.style.setProperty("--drag-y", "0px");
-        drawer.classList.remove("is-over");
-      }
-
-      function onPointerMove(event) {
-        if (!slip.hasPointerCapture(event.pointerId)) {
-          return;
-        }
-        var dx = event.clientX - startX;
-        var dy = event.clientY - startY;
-        if (!hasMoved && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
-          hasMoved = true;
-          dragged = true;
-        }
-        if (dragged) {
-          slip.style.setProperty("--drag-x", dx + "px");
-          slip.style.setProperty("--drag-y", dy + "px");
-          if (isOverDrawer(event.clientX, event.clientY)) {
-            drawer.classList.add("is-over");
-          } else {
-            drawer.classList.remove("is-over");
-          }
-        }
-      }
-
-      function endDrag() {
-        slip.style.setProperty("--drag-x", "0px");
-        slip.style.setProperty("--drag-y", "0px");
-        drawer.classList.remove("is-over");
-        hasMoved = false;
-        dragged = false;
-      }
-
-      function onPointerUp(event) {
-        if (!slip.hasPointerCapture(event.pointerId)) {
-          return;
-        }
-        slip.releasePointerCapture(event.pointerId);
-        var over = isOverDrawer(event.clientX, event.clientY);
-
-        if (dragged) {
-          // Swallow the synthetic click that follows a drag so putBack
-          // never fires twice (once from pointerup, once from click).
-          slip.addEventListener(
-            "click",
-            function swallowClick(ev) {
-              ev.preventDefault();
-              ev.stopImmediatePropagation();
-              slip.removeEventListener("click", swallowClick);
-            },
-            true
-          );
-          if (over) {
-            putBack();
-          }
-        } else {
-          // A tap (never passed 6px) puts the item back too.
-          putBack();
-        }
-
-        endDrag();
-      }
-
-      function onPointerCancel(event) {
-        if (!slip.hasPointerCapture(event.pointerId)) {
-          return;
-        }
-        slip.releasePointerCapture(event.pointerId);
-        endDrag();
-      }
-
-      // Keyboard: Enter and Space fire click on a real <button>.
-      slip.addEventListener("click", function () {
-        if (!dragged) {
-          putBack();
-        }
+  // 5. Back button only if history.length > 1
+  if (window.history && window.history.length > 1) {
+    var actionRow = document.querySelector(".action-row");
+    if (actionRow) {
+      var backBtn = document.createElement("a");
+      backBtn.href = "javascript:history.back()";
+      backBtn.className = "link-btn";
+      backBtn.id = "btn-back";
+      backBtn.textContent = "Back";
+      backBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        window.history.back();
       });
-
-      slip.addEventListener("pointerdown", onPointerDown);
-      slip.addEventListener("pointermove", onPointerMove);
-      slip.addEventListener("pointerup", onPointerUp);
-      slip.addEventListener("pointercancel", onPointerCancel);
-      slip.addEventListener("lostpointercapture", onPointerCancel);
+      actionRow.insertBefore(backBtn, actionRow.firstChild);
     }
-
-    // Put the missing item back: close the drawer, announce success,
-    // show a random joke, reveal "Try again", move focus there.
-    function putBack() {
-      if (isInside) {
-        return;
-      }
-      isInside = true;
-
-      drawer.classList.add("is-closed");
-      drawer.classList.remove("is-over");
-
-      var slip = fallenItem.querySelector(".slip--fallen");
-      if (slip) {
-        slip.remove();
-      }
-
-      liveRegion.textContent = successMsg.textContent;
-      successMsg.classList.remove("is-hidden");
-
-      // Pick a random joke, never the same one twice in a row.
-      var jokeIndex = Math.floor(Math.random() * BOTTOM_OF_DRAWER.length);
-      while (BOTTOM_OF_DRAWER.length > 1 && jokeIndex === lastJokeIndex) {
-        jokeIndex = Math.floor(Math.random() * BOTTOM_OF_DRAWER.length);
-      }
-      lastJokeIndex = jokeIndex;
-      drawerJoke.textContent = BOTTOM_OF_DRAWER[jokeIndex];
-      drawerJoke.classList.remove("is-hidden");
-
-      tryAgainBtn.classList.remove("is-hidden");
-      tryAgainBtn.focus();
-    }
-
-    // Reset the drawer for another try: reopen, hide success/joke/button,
-    // clear the live region, render a new slip, focus it.
-    function reset() {
-      if (!isInside) {
-        return;
-      }
-      isInside = false;
-
-      drawer.classList.remove("is-closed");
-      successMsg.classList.add("is-hidden");
-      drawerJoke.classList.add("is-hidden");
-      tryAgainBtn.classList.add("is-hidden");
-      liveRegion.textContent = "";
-
-      var newSlip = renderSlip(readPath());
-      newSlip.focus();
-    }
-
-    // Wire up "Try again" and draw the first slip.
-    tryAgainBtn.addEventListener("click", reset);
-    renderSlip(readPath());
   }
 
-  if (page === "home") {
-    initHome();
+  // 8. Mixtape check
+  var rawPath = (window.location.pathname + window.location.search).toLowerCase();
+  var isMixtape = rawPath.indexOf("mixtape") !== -1;
+  var dosMissingFile = readPath();
+
+  // Initial boot message
+  printLine("Cluster lost (error 404): " + dosMissingFile);
+  printLine("Size: ?????  Date: ??-??-??  Status: UNRECOVERED");
+  printLine("Type HELP for commands, or press HOME.");
+
+  // Command handlers
+  function execCommand(rawCmd) {
+    if (!rawCmd) return;
+    var trimmed = rawCmd.trim();
+    if (!trimmed) return;
+    if (trimmed.length > 40) {
+      trimmed = trimmed.substring(0, 40);
+    }
+
+    playBeep(600, 0.05);
+    printLine("A:\\> " + trimmed);
+
+    var upper = trimmed.toUpperCase();
+    var parts = upper.split(/\s+/);
+    var verb = parts[0];
+    var arg = parts.slice(1).join(" ");
+
+    switch (verb) {
+      case "DIR":
+        printLine("Volume in drive A has no label.");
+        printLine("Directory of A:\\");
+        if (isMixtape) {
+          for (var t = 1; t <= 9; t++) {
+            printLine("TRACK0" + t + "  WAV     41,943,040  08-14-85   4:04p");
+          }
+          printLine("TRACK10   WAV        ?????  lost cluster");
+          printLine("LINER     TXT          512  Liner notes: " + dosMissingFile);
+          printLine("       11 File(s)    377,487,872 bytes");
+        } else {
+          REAL_PAGES.forEach(function (p) {
+            printLine(p.name.padEnd(10, " ") + "       1,024  08-14-85   4:04p");
+          });
+          printLine("LOSTFILE  ???        ?????  Cluster lost (error 404)");
+          printLine("        5 File(s)          4,096 bytes");
+        }
+        break;
+
+      case "TYPE":
+        if (!arg) {
+          printLine("Required parameter missing. Usage: TYPE <filename>");
+        } else if (arg === "LINER.TXT" && isMixtape) {
+          printLine("--- LINER NOTES ---");
+          printLine("Missing Track: " + dosMissingFile);
+          printLine("Side A played fine. Side B lost sector 10.");
+        } else {
+          var found = null;
+          REAL_PAGES.forEach(function (p) {
+            if (p.name === arg || p.name.indexOf(arg) === 0) {
+              found = p;
+            }
+          });
+          if (found) {
+            printLine("Displaying " + found.name + ": " + found.desc);
+            printLine("Access at " + found.path);
+          } else {
+            printLine("File not found - " + arg);
+          }
+        }
+        break;
+
+      case "HOME":
+        window.location.href = "/";
+        break;
+
+      case "HELP":
+        printLine("Supported commands:");
+        printLine("  DIR          - List files in current directory");
+        printLine("  TYPE <name>  - Display contents of text file");
+        printLine("  FIND <text>  - Search catalog for matching text");
+        printLine("  UNDELETE     - Attempt sector fragment recovery");
+        printLine("  HOME         - Return to root directory (/)");
+        printLine("  CLS          - Clear screen");
+        printLine("  SOUND ON/OFF - Toggle audio beeps");
+        break;
+
+      case "FIND":
+        if (!arg) {
+          printLine("FIND: Parameter format not correct. Usage: FIND <text>");
+        } else {
+          printLine("Scanning sectors for: " + arg);
+          var matches = 0;
+          REAL_PAGES.forEach(function (p) {
+            if (p.name.indexOf(arg) !== -1 || p.desc.toUpperCase().indexOf(arg) !== -1) {
+              printLine("Match found in " + p.name + " (" + p.path + ")");
+              matches++;
+            }
+          });
+          if (matches === 0) {
+            printLine("No sectors match search query.");
+          }
+        }
+        break;
+
+      case "UNDELETE":
+        printLine("+--------------------------------------------------+");
+        printLine("|             RECOVERED FRAGMENTS                  |");
+        printLine("+--------------------------------------------------+");
+        var targetUpper = dosMissingFile.toUpperCase();
+        REAL_PAGES.slice(0, 3).forEach(function (p) {
+          var matchPct = similarity(targetUpper, p.name);
+          var note = matchPct < 25 ? " [weak match]" : "";
+          var line = "| " + p.name.padEnd(12, " ") + ("(" + matchPct + "% match) ").padEnd(15, " ") + p.path.padEnd(17, " ") + note;
+          printLine(line.padEnd(51, " ") + "|");
+        });
+        printLine("+--------------------------------------------------+");
+        printLine("Nothing more can be recovered. Try HOME.");
+        break;
+
+      case "CLS":
+        clearTerminal();
+        break;
+
+      case "SOUND":
+        if (arg === "ON") {
+          soundEnabled = true;
+        } else if (arg === "OFF") {
+          soundEnabled = false;
+        } else {
+          soundEnabled = !soundEnabled;
+        }
+        if (soundBtn) {
+          soundBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+        }
+        printLine("Sound is now " + (soundEnabled ? "ON" : "OFF") + ".");
+        playBeep(520, 0.08);
+        break;
+
+      default:
+        printLine("Bad command or file name");
+        printLine("Type HELP, or press the HOME button.");
+        playBeep(180, 0.12);
+        break;
+    }
   }
+
+  // Wire prompt form submit
+  if (promptForm && cmdInput) {
+    promptForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var val = cmdInput.value;
+      cmdInput.value = "";
+      execCommand(val);
+    });
+  }
+
+  // Wire command buttons
+  var cmdBtns = document.querySelectorAll(".cmd-btn");
+  cmdBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var cmd = btn.dataset.cmd;
+      if (cmd) {
+        execCommand(cmd);
+      }
+    });
+  });
+
+  // Sound toggle button
+  if (soundBtn) {
+    soundBtn.addEventListener("click", function () {
+      execCommand("SOUND");
+    });
+  }
+
+  // 9. Keyboard shortcuts: "/" focuses prompt when no input focused, Esc clears it
+  document.addEventListener("keydown", function (e) {
+    var tag = document.activeElement ? document.activeElement.tagName : "";
+    var isInput = tag === "INPUT" || tag === "TEXTAREA" || (document.activeElement && document.activeElement.isContentEditable);
+
+    if (e.key === "/" && !isInput) {
+      e.preventDefault();
+      if (cmdInput) {
+        cmdInput.focus();
+        cmdInput.select();
+      }
+    } else if (e.key === "Escape") {
+      if (cmdInput) {
+        cmdInput.value = "";
+      }
+    } else if (e.key === "F1") {
+      e.preventDefault();
+      execCommand("HELP");
+    } else if (e.key === "F3") {
+      e.preventDefault();
+      execCommand("DIR");
+    } else if (e.key === "F10") {
+      e.preventDefault();
+      execCommand("HOME");
+    }
+  });
+
 })();
