@@ -1,41 +1,47 @@
-# My Digital Junk Drawer — custom 404 page
+# Insert Disk 404
 
-A tiny retro personal site with a custom 404 page. When a friend follows an old or broken link, the page they wanted "fell out of the drawer," and they can help put it back.
+A retro personal website styled after a 1985 IBM-compatible PC running DOS on an amber monochrome CRT display.
 
-## What's in the repo
+When a visitor requests an address that does not exist, the machine remembers the filename of the missing cluster from its directory entry and launches an interactive recovery console on drive `A:\`.
 
-- `index.html` — the drawer homepage with 5 placeholder links (each doubles as a 404 test case).
-- `404.html` — the recovery screen served by GitHub Pages for any unknown path.
-- `style.css` — currently empty (browser defaults only).
-- `script.js` — IIFE, strict mode, runs 404 logic only on `data-page="404"`.
-- `.nojekyll` — tells GitHub Pages not to run Jekyll.
+## File Structure
 
-## Running locally
+- `404.html`: 1985 PC error console with live DOS prompt, survivor DIR listing, and Abort/Retry/Fail actions.
+- `index.html`: Drive `A:\` root directory listing.
+- `about.html`: `ABOUT.HTM` operator workstation profile.
+- `notes.html`: `NOTES.HTM` operating system and diskette maintenance notes.
+- `archive.html`: `ARCHIVE.HTM` historic program archive and cluster logs.
+- `style.css`: CRT amber monochrome theme (`#FFB000` on `#1B1B1B`), scanlines, vignette, and responsive layout.
+- `script.js`: Progressive enhancement DOS shell (`DIR`, `TYPE`, `FIND`, `UNDELETE`, `HOME`, `CLS`, `SOUND`).
+- `robots.txt`: Search crawler directions.
+- `.nojekyll`: Disables Jekyll processing on GitHub Pages.
 
-Open `index.html` directly in your browser, or serve the folder with any static server:
+## Local Run
 
-```sh
-python3 -m http.server 8000
-# then visit http://localhost:8000/
+> [!NOTE]
+> Standard `python -m http.server` does not serve `404.html` with an HTTP 404 status code for unknown paths.
+
+To test true HTTP 404 behavior locally, run the custom Python server in `/tmp/server.py`:
+
+```bash
+python3 /tmp/server.py
 ```
 
-### Important caveat
+Then verify status codes using curl:
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8000/
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8000/about.html
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8000/nope
+```
 
-Local static servers usually do **not** serve `404.html` for unknown paths the way GitHub Pages does. If you click `/about.html` locally, you'll likely get the server's own 404 or a directory listing instead of your custom `404.html`. Test the real 404 behavior after deploying to GitHub Pages, or use a local server that can be configured to rewrite unknown paths to `404.html`.
+## GitHub Pages Deployment
 
-## GitHub Pages project sites
+Pushing to GitHub Pages automatically serves `404.html` on missing routes with an HTTP 404 status. The `.nojekyll` file ensures files starting with underscores or standard web assets are not ignored.
 
-If this is a project site at `YOURNAME.github.io/REPO-NAME/`:
+## Accessibility Choices
 
-1. Set the repo's GitHub Pages source to the root folder.
-2. For a project site at `YOURNAME.github.io/REPO-NAME/`, prefix every absolute path in the six HTML files with `/REPO-NAME/`: `/style.css`, `/script.js`, `/about.html`, `/notes.html`, `/archive.html`, `/projects.html`, `/links.html`, and every `href="/"` or `src="/"` in `index.html`, `about.html`, `notes.html`, `archive.html`, and `404.html`.
-
-## Test cases
-
-Visit any of these to trigger the custom 404:
-- `/about.html`
-- `/projects.html`
-- `/notes.html`
-- `/links.html`
-- `/archive.html`
-- `/anything/at/all` (nested path)
+- **Complete without JavaScript**: With JavaScript disabled, the full directory structure, links, and Abort/Retry/Fail recovery paths remain fully usable.
+- **Color Contrast**: Main amber (`#FFB000`) achieves 9.4:1 contrast on charcoal (`#1B1B1B`). Dim amber (`#CC8800`) achieves 5.8:1, well above WCAG AA 4.5:1 requirements.
+- **Tap Targets**: All buttons, command inputs, and links enforce minimum 44×44px dimensions.
+- **Reduced Motion**: All CRT animations and cursor blinks are strictly contained within `@media (prefers-reduced-motion: no-preference)`. Under reduced motion preferences, cursors are solid and text is immediately static.
+- **Assistive Technology**: Live console output uses `role="log"` and `aria-live="polite"`. Command buttons and inputs feature explicit ARIA and label associations.
