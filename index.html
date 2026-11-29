@@ -3,65 +3,92 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>A:\ — 1985 PC Terminal</title>
-  <meta name="description" content="A 1985 IBM-style PC terminal running on drive A:. Directory of personal files.">
+  <title>C:\HOME\ — ASTRA-97</title>
+  <meta name="description" content="ASTRA-97 family computer home directory. Files and programs for the whole family.">
+  <meta property="og:title" content="C:\HOME\ — ASTRA-97 Family PC">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2311110D'/%3E%3Ctext x='2' y='24' font-size='18' fill='%23FFB000' font-family='monospace'%3EC:%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="/style.css">
   <script defer src="/script.js"></script>
 </head>
 <body data-page="home">
-  <a href="#main" class="skip-link">Skip to content</a>
-  <header>
-    <p class="site-name">IBM PERSONAL COMPUTER DOS VERSION 3.30 — DRIVE A:\</p>
-  </header>
-  <main id="main">
-    <div class="boot-sequence">
-      <p class="boot-line">640 KB OK</p>
-      <p class="boot-line">DISK BOOT: DRIVE A: READY</p>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <div class="os-window">
+    <div class="os-title-bar" aria-hidden="true">
+      <div class="win-controls">
+        <span class="win-dot"></span>
+        <span class="win-dot"></span>
+        <span class="win-dot"></span>
+      </div>
+      <span class="win-title">ASTRA-97 — C:\HOME\ — Directory Listing</span>
     </div>
 
-    <h1>A:\</h1>
-    <p>Volume in drive A has no label. Directory of A:\</p>
+    <nav class="os-menubar" aria-label="Main menu">
+      <a href="/">File</a>
+      <a href="/about.html">About</a>
+      <a href="/notes.html">Notes</a>
+      <a href="/archive.html">Archive</a>
+    </nav>
 
-    <table class="dir-table">
-      <thead>
-        <tr>
-          <th scope="col">NAME</th>
-          <th scope="col">EXT</th>
-          <th scope="col">BYTES</th>
-          <th scope="col">COMMAND</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>ABOUT</td>
-          <td>HTM</td>
-          <td>1,024</td>
-          <td><a href="/about.html" class="link-btn">ABOUT.HTM</a></td>
-        </tr>
-        <tr>
-          <td>NOTES</td>
-          <td>HTM</td>
-          <td>1,024</td>
-          <td><a href="/notes.html" class="link-btn">NOTES.HTM</a></td>
-        </tr>
-        <tr>
-          <td>ARCHIVE</td>
-          <td>HTM</td>
-          <td>1,024</td>
-          <td><a href="/archive.html" class="link-btn">ARCHIVE.HTM</a></td>
-        </tr>
-      </tbody>
-    </table>
+    <main id="main" class="os-body">
+      <h1>C:\HOME\</h1>
+      <p style="color:var(--amber-muted);font-size:0.85rem;">Volume in drive C is ASTRA-97. Directory of C:\HOME\</p>
 
-    <p class="secondary-text">3 File(s)  3,072 bytes  359,424 bytes free.</p>
-  </main>
-  <footer>
-    <p>A 5.25-inch double-density diskette is in drive A:.</p>
-    <div class="fkey-bar">
-      <span>[F1 HELP]</span>
-      <span>[F3 DIR]</span>
-      <span>[F10 HOME]</span>
+      <div class="explorer" role="region" aria-label="Home directory">
+        <div class="explorer-toolbar">
+          <span class="path-label">C:\HOME\</span>
+          <span>&nbsp;|&nbsp;</span>
+          <span>3 files — 362,496 bytes free</span>
+        </div>
+        <table aria-label="Home directory listing">
+          <thead>
+            <tr>
+              <th scope="col">NAME</th>
+              <th scope="col">TYPE</th>
+              <th scope="col">SIZE</th>
+              <th scope="col">STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="name"><a href="/about.html" class="link-btn" style="min-height:36px;border:none;padding:0 4px;">ABOUT.HTM</a></td>
+              <td class="type">PAGE</td>
+              <td class="size">1,024</td>
+              <td class="status-ok">OK</td>
+            </tr>
+            <tr>
+              <td class="name"><a href="/notes.html" class="link-btn" style="min-height:36px;border:none;padding:0 4px;">NOTES.HTM</a></td>
+              <td class="type">PAGE</td>
+              <td class="size">1,024</td>
+              <td class="status-ok">OK</td>
+            </tr>
+            <tr>
+              <td class="name"><a href="/archive.html" class="link-btn" style="min-height:36px;border:none;padding:0 4px;">ARCHIVE.HTM</a></td>
+              <td class="type">PAGE</td>
+              <td class="size">1,024</td>
+              <td class="status-ok">OK</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="color:var(--amber-muted);font-size:0.82rem;margin-top:var(--r2);">
+        3 File(s) &nbsp; 3,072 bytes &nbsp; 362,496 bytes free<br>
+        All sectors intact. Drive C:\ healthy.
+      </p>
+    </main>
+
+    <footer class="fkey-bar" aria-label="Keyboard shortcuts">
+      <span><strong>F1</strong> Help</span>
+      <span><strong>F3</strong> Dir</span>
+      <span><strong>F10</strong> Home</span>
+    </footer>
+
+    <div class="os-status" role="contentinfo">
+      <span>ASTRA-97 Family PC — Ready</span>
+      <span>C:\HOME\</span>
     </div>
-  </footer>
+  </div>
 </body>
 </html>
