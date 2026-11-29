@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- Headline options, ranked best to worst:
+1. This item fell out of the drawer.
+2. Something fell out of the drawer.
+3. The drawer is missing one thing.
+4. Page not found.
+5. Oops, broken link.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Not found — My Digital Junk Drawer</title>
+  <meta name="description" content="This item fell out of the drawer. Help put it back.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='22' height='14' x='5' y='9' fill='%23F5A623' rx='2'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%231A1A1A'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="404">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <header>
+    <p class="site-name">My Digital Junk Drawer</p>
+  </header>
+  <main id="main">
+    <div id="live" class="visually-hidden" aria-live="polite"></div>
+    <h1>This item fell out of the drawer.</h1>
+    <p>The page you wanted fell out of the drawer.<span class="js-only"> We’re putting it back together.</span></p>
+    <p class="js-only">You were looking for:</p>
+    <p id="fallen-item"></p>
+    <p class="js-only">Select the missing item below to put it back.</p>
+    <button class="btn is-hidden">Try again</button>
+    <p><a href="/" class="link-btn">Go home</a></p>
+    <p class="is-hidden">It’s back in the drawer.</p>
+    <div id="drawer" class="drawer">
+      <p>Still in the drawer:</p>
+      <ul>
+        <li class="slip"><a href="/about.html" class="link-btn">About me</a> — The rubber band that lost its snap.</li>
+        <li class="slip"><a href="/notes.html" class="link-btn">Notes</a> — The key that opens nothing.</li>
+        <li class="slip"><a href="/archive.html" class="link-btn">Archive</a> — The matchbook with one strike left.</li>
+      </ul>
+    </div>
+    <p id="drawer-joke" class="is-hidden"></p>
+  </main>
+  <footer>
+    <p>&copy; 2026 My Digital Junk Drawer</p>
+  </footer>
+  <noscript>
+    <h2>JavaScript off — the surviving links still work.</h2>
+    <p>Use the links above to go home or browse what survived below.</p>
+    <ul>
+      <li><a href="/about.html" class="link-btn">About me</a> — The rubber band that lost its snap.</li>
+      <li><a href="/notes.html" class="link-btn">Notes</a> — The key that opens nothing.</li>
+      <li><a href="/archive.html" class="link-btn">Archive</a> — The matchbook with one strike left.</li>
+    </ul>
+  </noscript>
+  <script src="/script.js"></script>
+</body>
+</html>

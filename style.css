@@ -1,0 +1,597 @@
+/* My Digital Junk Drawer — stylesheet */
+/* Retro desktop drawer theme: amber phosphor on charcoal energy, wood-and-paper drawer */
+
+:root {
+  --paper: #F7EFE0;
+  --ink: #3E2723;
+  --accent: #D4A017;
+  --alert: #B3261E;
+  --wood: #A67C52;
+  --wood-dark: #5C4033;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --font-body: ui-monospace, "Courier New", monospace;
+  --font-head: "Arial Black", Impact, sans-serif;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 16px;
+  --s4: 24px;
+  --s5: 40px;
+  --radius: 3px;
+  --border: 2px;
+  --shadow-hard: 3px 3px 0 0 var(--wood-dark);
+  --shadow-soft: 4px 4px 0 0 var(--shadow);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #4A3A2E;
+    --ink: #F0E6D8;
+    --accent: #E8C85A;
+    --alert: #E8837A;
+    --wood: #6B4A32;
+    --wood-dark: #3A2A20;
+    --shadow: rgba(0, 0, 0, 0.7);
+    --shadow-hard: 3px 3px 0 0 var(--wood-dark);
+    --shadow-soft: 4px 4px 0 0 var(--shadow);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn {
+    border-color: var(--ink);
+  }
+  .btn:active {
+    border-color: var(--ink);
+  }
+  .slip--lost {
+    background: linear-gradient(135deg, var(--paper) 70%, var(--wood-dark) 100%);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  line-height: 1.5;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: var(--s3);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  background-image:
+    radial-gradient(circle, rgba(62, 39, 35, 0.06) 1px, transparent 1px),
+    radial-gradient(circle, rgba(62, 39, 35, 0.04) 2px, transparent 2px);
+  background-size: 12px 12px, 16px 16px;
+  background-position: 0 0, 4px 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: var(--s2);
+  left: var(--s2);
+  width: auto;
+  height: auto;
+  padding: var(--s2) var(--s3);
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--border) solid var(--ink);
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  font-family: var(--font-head);
+  font-size: 0.9rem;
+  z-index: 100;
+  text-decoration: none;
+}
+
+header {
+  padding: var(--s3) 0;
+}
+
+header h2,
+.site-name {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+#main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: var(--s2);
+}
+
+h1 {
+  font-family: var(--font-head);
+  font-size: 1.75rem;
+  margin: var(--s4) 0 var(--s3);
+  line-height: 1.2;
+}
+
+p {
+  margin: 0 0 var(--s3);
+  max-width: 65ch;
+}
+
+ul {
+  margin: 0 0 var(--s3);
+  padding: 0;
+  list-style: disc inside;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px var(--accent);
+}
+
+footer {
+  margin-top: var(--s5);
+  padding-top: var(--s3);
+  border-top: var(--border) solid var(--ink);
+  font-size: 0.9rem;
+}
+
+/* ── index.html drawer items ── */
+
+#main ul {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s2);
+  list-style: none;
+  padding: 0;
+  margin: var(--s3) 0;
+}
+
+@media (min-width: 40rem) {
+  #main ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ── shared slip component ── */
+
+.slip {
+  display: block;
+  padding: var(--s3);
+  margin: 0;
+  background: var(--paper);
+  border: var(--border) dashed var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  font-family: var(--font-head);
+  font-size: 1rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.slip:nth-child(odd) {
+  transform: rotate(-1deg);
+}
+
+.slip:nth-child(even) {
+  transform: rotate(1deg);
+}
+
+.slip:hover,
+.slip:focus-visible {
+  transform: none;
+}
+
+.slip:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: var(--shadow-soft), 0 0 0 4px var(--accent);
+}
+
+.slip--lost {
+  filter: saturate(0.55);
+  background: linear-gradient(135deg, var(--paper) 70%, #C9B18A 100%);
+  border-style: dotted;
+}
+
+.slip--fallen {
+  display: inline-block;
+  transform: rotate(8deg) translate(var(--drag-x, 0), var(--drag-y, 0));
+  border-style: solid;
+  box-shadow: 4px 4px 0 0 var(--ink);
+  touch-action: none;
+}
+
+/* ── btn component ── */
+
+.btn {
+  display: inline-block;
+  padding: var(--s2) var(--s4);
+  margin: var(--s2) 0;
+  font-family: var(--font-head);
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--border) solid var(--wood-dark);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-hard);
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.btn:active {
+  border-color: var(--wood-dark);
+  box-shadow: 1px 1px 0 0 var(--ink);
+  transform: translate(2px, 2px);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px var(--accent);
+}
+
+.btn[href],
+a.btn {
+  text-decoration: none;
+}
+
+/* ── drawer component ── */
+
+.drawer {
+  position: relative;
+  background: var(--wood);
+  border: var(--border) solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-hard);
+  min-height: 140px;
+  margin: var(--s4) 0;
+  overflow: hidden;
+}
+
+.drawer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 42%;
+  background: var(--ink);
+  background: linear-gradient(
+    to bottom,
+    var(--wood-dark) 0%,
+    var(--wood-dark) 60%,
+    rgba(58, 42, 32, 0.85) 100%
+  );
+  transform: translateY(0);
+}
+
+.drawer.is-closed::before {
+  transform: translateY(-100%);
+}
+
+.drawer::after {
+  content: "";
+  position: absolute;
+  bottom: var(--s2);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28%;
+  height: var(--s3);
+  background: var(--wood-dark);
+  border-radius: var(--s1);
+  border: var(--border) solid var(--ink);
+}
+
+.drawer.is-over {
+  outline: var(--s2) solid var(--accent);
+  outline-offset: -var(--s2);
+  box-shadow: var(--shadow-hard), 0 0 0 5px rgba(212, 160, 23, 0.45);
+}
+
+/* Drawer graphic and drag instruction are JS-only; without JS,
+   the links still show as a plain list. */
+body:not(.js) .js-only {
+  display: none;
+}
+body:not(.js) #drawer {
+  display: none;
+}
+body:not(.js) #drawer::before,
+body:not(.js) #drawer::after {
+  display: none;
+}
+body:not(.js) #fallen-item {
+  display: none;
+}
+
+/* ── 404 page extras ── */
+
+body[data-page="404"] #main h1 {
+  margin-top: var(--s3);
+}
+
+body[data-page="404"] #main p:nth-of-type(1) {
+  font-size: 1.15rem;
+  margin-bottom: var(--s3);
+}
+
+body[data-page="404"] p + p {
+  font-size: 0.95rem;
+}
+
+body[data-page="404"] #fallen-item {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: var(--s2) 0 var(--s3);
+}
+
+body[data-page="404"] #fallen-item .slip--fallen {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+  padding: var(--s3) var(--s4);
+}
+
+body[data-page="404"] .drawer ul {
+  list-style: none;
+  padding: var(--s3);
+  margin: 0;
+}
+
+body[data-page="404"] .drawer ul li {
+  margin: var(--s2) 0;
+}
+
+body[data-page="404"] .drawer ul li a {
+  text-decoration: none;
+  border-bottom: var(--s1) dotted var(--ink);
+  padding-bottom: var(--s1);
+}
+
+body[data-page="404"] .drawer ul li a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px var(--accent);
+}
+
+.is-hidden {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── tap targets for recovery links ── */
+
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* ── noscript fallback ── */
+
+noscript {
+  display: block;
+  background: var(--accent);
+  color: var(--ink);
+  border: var(--border) solid var(--ink);
+  padding: var(--s3);
+  margin: var(--s3) 0;
+  font-family: var(--font-head);
+}
+
+noscript h3 {
+  margin: 0 0 var(--s2);
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+noscript ul {
+  list-style: none;
+  padding: 0;
+  margin: var(--s2) 0 0;
+}
+
+noscript ul li {
+  margin: var(--s1) 0;
+}
+
+/* ── footer odometer look ── */
+
+footer p:first-of-type {
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  border: var(--border) solid var(--ink);
+  padding: var(--s1) var(--s4);
+  display: inline-block;
+  margin-bottom: var(--s1);
+  letter-spacing: 0.15em;
+}
+
+/* ── motion ── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .slip,
+  .slip--fallen,
+  .btn,
+  .drawer::before,
+  .drawer.is-over {
+    transition: transform 0.2s ease, border-color 0.2s ease,
+      outline 0.2s ease, box-shadow 0.2s ease, transform 0.35s ease;
+  }
+
+  .slip--fallen {
+    animation: fall-in 0.6s ease-out both;
+  }
+
+  @keyframes fall-in {
+    from {
+      transform: rotate(-15deg) translateY(-70px);
+      opacity: 0;
+    }
+    to {
+      transform: rotate(8deg);
+      opacity: 1;
+    }
+  }
+}
+
+/* ── responsive: 360px check ── */
+
+@media (max-width: 360px) {
+  body {
+    padding: var(--s2);
+  }
+
+  #main {
+    padding: var(--s1);
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  .slip--fallen {
+    font-size: 0.9rem;
+    padding: var(--s2) var(--s3);
+  }
+}
+
+/* ── home page: slip__tag stamp ── */
+
+.slip__tag {
+  display: inline-block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: var(--border) solid var(--ink);
+  padding: var(--s1) var(--s2);
+  border-radius: var(--radius);
+  margin-left: var(--s2);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* ── home page: secret dialog ── */
+
+dialog#secret {
+  border: var(--border) solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0;
+  max-width: 90vw;
+  width: 24rem;
+  margin: 0 auto;
+}
+
+dialog#secret::backdrop {
+  background: rgba(62, 39, 35, 0.45);
+}
+
+dialog#secret h2 {
+  margin: 0;
+  padding: var(--s3) var(--s4);
+  font-family: var(--font-head);
+  font-size: 1.25rem;
+  border-bottom: var(--border) solid var(--ink);
+}
+
+dialog#secret p {
+  margin: 0;
+  padding: var(--s3) var(--s4);
+  max-width: none;
+}
+
+dialog#secret .btn {
+  margin: var(--s3) var(--s4) var(--s4);
+  display: block;
+}
+
+#secret-open {
+  margin-left: var(--s3);
+  font-size: 1.25rem;
+  padding: var(--s2) var(--s3);
+  min-height: 44px;
+  min-width: 44px;
+  line-height: 1;
+}
+
+#secret-open:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  dialog#secret {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--ink);
+    box-shadow: var(--shadow-soft);
+  }
+
+  dialog#secret h2 {
+    border-bottom-color: var(--ink);
+  }
+
+  #secret-open:focus-visible {
+    outline: 3px solid var(--ink);
+    box-shadow: 0 0 0 4px var(--accent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog#secret {
+    animation: secret-fade 0.25s ease-out both;
+  }
+
+  @keyframes secret-fade {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
