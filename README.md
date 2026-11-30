@@ -138,7 +138,7 @@ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/archive/deleted/f
 
 ## 🚀 GitHub Pages Deployment
 
-GitHub Pages automatically serves root `404.html` with an HTTP `404` status for arbitrary missing and nested routes. All asset references (`/style.css`, `/script.js`, `/`) are root-absolute so nested missing paths load styles and scripts reliably, and `.nojekyll` ensures clean static serving.
+For this project site, publish the repository's `main` branch from `/(root)` in **Settings → Pages → Build and deployment**. GitHub Pages serves the root `404.html` with an HTTP `404` status for arbitrary missing and nested routes. Project assets and navigation use the `/file_missing_hackathon1/` prefix, so the stylesheet and scripts load from nested missing URLs. `script.js` defines the shared `BASE` value; `.nojekyll` remains in the repository root.
 
 ---
 
