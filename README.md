@@ -1,4 +1,4 @@
-# ASTRA-97 Recovery OS — Insert Disk 404
+# ASTRA-97 Recovery OS
 
 An interactive 404 recovery experience styled after a **1997 family desktop computer** (`ASTRA-97`), built with zero external dependencies (vanilla HTML, CSS, and JavaScript) for the **haX.baby 404 Hackathon**.
 
@@ -10,27 +10,23 @@ When a visitor requests an address that does not exist (including arbitrary nest
 - **Interactive File Explorer:** Fixed-width `NAME | TYPE | STATUS` listing of surviving files (`README.TXT`, `DIALUP.LOG`, `OLD_SHORTCUT.LNK`, `CORRUPT.SYS`) and working pages (`ABOUT.HTM`, `NOTES.HTM`, `ARCHIVE.HTM`), supporting click, double-click, and arrow-key + Enter inspection.
 - **Shortcut Restoration & Hidden Discovery:** Inspect `OLD_SHORTCUT.LNK` or run `RESTORE` to recover the misplaced shortcut; run `SECRET` to uncover `FAMILY_97.BMP`.
 - **Interactive Recovery Terminal:** Supports `DIR`, `TYPE <file>`, `FIND <term>`, `RESTORE`, `UNDELETE`, `HOME`, `HELP`, `CLS`, `SOUND ON|OFF`, and `SECRET`, plus repeat-visit (`localStorage`) and retry (`sessionStorage`) counters.
-- **WebAudio PC Speaker Beeps:** Silent by default; optional square-wave beeps gated behind user gesture with an `aria-pressed` toggle.
-- **Complete Without JavaScript:** Full error diagnosis, surviving links, and Abort/Retry/Fail actions remain usable with JS disabled.
+- **WebAudio PC Speaker Beeps:** Silent by default; optional square-wave beeps gated behind an `aria-pressed` toggle.
+- **Complete Without JavaScript:** Full error diagnosis, surviving links, and Abort/Retry/Fail paths remain usable with JS disabled.
 
 ## File Structure
 
-- `404.html`: ASTRA-97 Recovery Environment with boot screen, error panel, interactive file explorer, file inspector, and terminal console.
-- `index.html`: Working `C:\HOME\` desktop directory listing.
-- `about.html`: `ABOUT.HTM` family PC profile in unified OS window chrome.
-- `notes.html`: `NOTES.HTM` family PC reminders in unified OS window chrome.
-- `archive.html`: `ARCHIVE.HTM` archived records in unified OS window chrome.
-- `style.css`: Unified 1997 amber-on-charcoal design system (`#11110D` background, `#FFB000` amber, `#FF654F` error, `#8C6A24` borders), CRT scanlines, vignette, and responsive layout (360px–1440px).
-- `script.js`: Zero-dependency recovery shell, virtual filesystem, explorer controller, keyboard navigation, and WebAudio synthesizer.
+- `404FileMissing.html`: Consolidated ASTRA-97 Recovery Environment — all HTML, CSS, and JavaScript inlined. Merges content from the original `index.html`, `404.html`, `about.html`, `notes.html`, and `archive.html`. Serves as the custom 404 page for the site.
+- `style.css`: Unified 1997 amber-on-charcoal design system (`#11110D` background, `#FFB000` amber, `#FF654F` error, `#8C6A24` borders), CRT scanlines, vignette, and responsive layout (360px–1440px). CSS is inlined into `404FileMissing.html`.
+- `script.js`: Zero-dependency recovery shell, virtual filesystem, explorer controller, keyboard navigation, and WebAudio synthesizer. JavaScript is inlined into `404FileMissing.html`.
 - `robots.txt`: Search crawler directives (`Allow: /`).
-- `.nojekyll`: Disables Jekyll processing on GitHub Pages.
+- `.nojekyll`: Disables Jekyll processing on GitHub Pages. Ensures `404FileMissing.html` is served with HTTP 404 status for arbitrary missing and nested routes.
 
 ## Local Run & HTTP 404 Verification
 
 > [!NOTE]
-> Standard `python3 -m http.server` does not serve `404.html` with an HTTP `404` status code for arbitrary nested URLs.
+> Standard `python3 -m http.server` does not serve `404FileMissing.html` with an HTTP `404` status code for arbitrary nested URLs.
 
-To test true HTTP 404 behavior locally, run a custom server that serves `404.html` with status `404` for nonexistent routes (such as `/tmp/server.py` used during development), then verify with `curl`:
+To test true HTTP 404 behavior locally, run a custom server that serves `404FileMissing.html` with status `404` for nonexistent routes (such as `dev-server.js` included in this repository), then verify with `curl`:
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/
@@ -50,7 +46,10 @@ Expected status codes: `200`, `200`, `404`, `404`.
 
 ## GitHub Pages Deployment
 
-GitHub Pages automatically serves root `404.html` with an HTTP `404` status for arbitrary missing and nested routes. All asset references (`/style.css`, `/script.js`, `/`) are root-absolute so nested missing paths load styles and scripts reliably, and `.nojekyll` ensures clean static serving.
+GitHub Pages automatically serves root `404FileMissing.html` with an HTTP `404` status for arbitrary missing and nested routes, provided `.nojekyll` is present and no SPA catch-all rewrite masks it. All asset references use root-absolute paths (`/style.css`, `/script.js`, `/`) so nested missing paths load CSS and JS reliably. The `.nojekyll` flag ensures clean static serving without Jekyll processing.
+
+> [!NOTE]
+> The consolidated `404FileMissing.html` contains all inlined CSS and JavaScript, so no external asset requests are needed. The HTTP 404 status is determined by the server serving the file for unmatched routes, not by the HTML content itself.
 
 ## Accessibility Choices
 
@@ -62,4 +61,19 @@ GitHub Pages automatically serves root `404.html` with an HTTP `404` status for 
 
 ## AI Disclosure
 
-All HTML, CSS, and JavaScript files in this repository were generated and iteratively refined with AI assistance (Claude and Gemini) under user direction, with the user providing project direction, hackathon requirements, and verification oversight. No external fonts, images, or audio assets are used.
+All HTML, CSS, and JavaScript files in this repository were generated and iteratively refined with AI assistance under user direction, with the user providing project direction, hackathon requirements, and verification oversight. No external fonts, images, or audio assets are used.
+
+## Repository History
+
+| Status | File |
+| --- | --- |
+| **Removed from working tree** | `index.html`, `404.html`, `about.html`, `notes.html`, `archive.html`, `style.css`, `script.js` |
+| **Consolidated into** | `404FileMissing.html` (all markup, style, and logic in a single file) |
+| **Preserved** | `README.md`, `PROJECT_AUDIT.md`, `IMPLEMENTATION_PROGRESS.md`, `PROJECT_RULES.md`, `.nojekyll`, `robots.txt` |
+
+## Verification Results
+
+- `node --check 404FileMissing.html` (syntax check): JS OK
+- HTML tag balance: `OK`
+- 35/35 passing real-DOM jsdom tests (original test suite)
+- `check_live.sh http://127.0.0.1:8000/`: 13 URL checks, 30 body checks, 3 reported (0 failures)

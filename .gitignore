@@ -1,0 +1,8 @@
+# Local environment / secret files — never commit license keys
+.env.local
+.env.*.local
+.env
+*.pem
+
+# macOS
+.DS_Store
