@@ -1,4 +1,4 @@
-const BASE = "/file_missing_hackathon1";
+const BASE = "";
 
 /* global script.js — ASTRA-97 Recovery OS
        Consolidated single-file version with embedded CSS
@@ -843,10 +843,10 @@ const BASE = "/file_missing_hackathon1";
               if (d._returnFocus) d._returnFocus.focus();
             }
           }
-          if (e.key === "F1")  { e.preventDefault(); exec("HELP"); }
-          if (e.key === "F3")  { e.preventDefault(); exec("DIR"); }
-          if (e.key === "F5")  { e.preventDefault(); if (retryBtn) retryBtn.click(); }
-          if (e.key === "F10") { e.preventDefault(); exec("HOME"); }
+          if (e.key === "F1")  { e.preventDefault(); if (!inInput) exec("HELP"); }
+          if (e.key === "F3")  { e.preventDefault(); if (!inInput) exec("DIR"); }
+          if (e.key === "F5")  { e.preventDefault(); if (!inInput && retryBtn) retryBtn.click(); }
+          if (e.key === "F10") { e.preventDefault(); if (!inInput) exec("HOME"); }
         });
 
         /* Status bar updates */

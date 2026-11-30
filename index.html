@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-page="404">
+<html lang="en" data-page="home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>File Not Found — ASTRA-97 Recovery OS</title>
-  <link rel="stylesheet" href="/file_missing_hackathon1/style.css">
+  <title>C:\HOME\ — ASTRA-97</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
-<body data-page="404">
+<body data-page="home">
   <a href="#main" class="skip-link">Skip to main content</a>
 
   <div class="os-window">
@@ -18,45 +18,27 @@
         <span class="win-dot"></span>
         <span class="win-dot"></span>
       </div>
-      <span class="win-title">ASTRA-97 RECOVERY OS — FILE NOT FOUND</span>
+      <span class="win-title">ASTRA-97 — C:\HOME\ — Directory Listing</span>
     </div>
 
-    <!-- Boot sequence -->
-    <section id="boot-screen" class="boot-screen" aria-label="System startup">
-      <span class="boot-line anim head">ASTRA-97 Recovery Environment v2.1.4</span>
-      <span class="boot-line anim">Copyright (C) 1997 Astra Systems Corp. All rights reserved.</span>
-      <span class="boot-line anim">&nbsp;</span>
-      <span class="boot-line anim">Checking system memory ... <span class="ok">640 KB OK</span></span>
-      <span class="boot-line anim">Loading recovery kernel ... <span class="ok">OK</span></span>
-      <span class="boot-line anim">Mounting drive C:\ ... <span class="ok">OK</span></span>
-      <span class="boot-line anim err">FATAL ERROR 404: Cluster chain broken — file not in directory.</span>
-      <span class="boot-line anim err">Recovery mode activated. Please stand by.</span>
-      <div class="boot-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Recovery scan progress">
-        <div class="boot-progress-bar" id="boot-bar"></div>
-      </div>
-      <span class="boot-line anim">Scanning surviving clusters ... done.</span>
-      <button type="button" id="btn-skip-boot" class="btn">[ Press any key or click to continue ]</button>
-    </section>
+    <!-- Menu bar -->
+    <nav class="os-menubar" aria-label="Main menu">
+      <a href="/">File</a>
+      <a href="/about.html">About</a>
+      <a href="/notes.html">Notes</a>
+      <a href="/archive.html">Archive</a>
+    </nav>
 
-    <!-- Error panel -->
-    <section id="error-panel" class="error-panel" aria-labelledby="err-heading">
-      <h1 id="err-heading">FATAL ERROR 404: FILE NOT FOUND</h1>
-      <p>The file you requested could not be located on the disk. It may have been moved, renamed, or the link you followed is outdated — it is not your fault.</p>
-      <p>Missing path detected on this machine:</p>
-      <code class="missing-path" id="missing-path" aria-label="Requested path"></code>
-      <p><a href="/file_missing_hackathon1/" class="home-link" id="btn-home">&#9654; Return to C:\HOME\ (working directory)</a></p>
-    </section>
+    <!-- Main content area -->
+    <main id="main" class="os-body">
+      <h1>C:\HOME\</h1>
+      <p style="color:var(--amber-muted);font-size:0.85rem;">Volume in drive C is ASTRA-97. Directory of C:\HOME\</p>
 
-    <!-- Survivors / file explorer -->
-    <section id="survivors" class="survivors" aria-labelledby="surv-heading">
-      <h2 id="surv-heading">Surviving Files on Drive C:</h2>
-      <p style="color:var(--amber-muted);font-size:0.82rem;">Use arrow keys or click to select a file. Press Enter or double-click to inspect.</p>
-
-      <div class="explorer" role="region" aria-label="File explorer">
+      <div class="explorer" role="region" aria-label="Home directory">
         <div class="explorer-toolbar">
-          <span class="path-label" id="explorer-path">C:\</span>
+          <span class="path-label">C:\HOME\</span>
           <span>&nbsp;|&nbsp;</span>
-          <span id="explorer-status">5 items</span>
+          <span id="explorer-status">3 items</span>
         </div>
         <table aria-label="Directory listing" id="explorer-table">
           <thead>
@@ -66,125 +48,41 @@
         </table>
       </div>
 
-      <!-- JS-off fallback -->
+      <!-- JS-off fallback rows -->
       <noscript>
-        <div class="explorer" aria-label="Surviving files">
-          <table>
-            <thead><tr><th>NAME</th><th>TYPE</th><th>STATUS</th></tr></thead>
-            <tbody>
-              <tr><td class="name"><a href="/file_missing_hackathon1/about.html">ABOUT.HTM</a></td><td class="type">PAGE</td><td class="status-ok">OK</td></tr>
-              <tr><td class="name"><a href="/file_missing_hackathon1/notes.html">NOTES.HTM</a></td><td class="type">PAGE</td><td class="status-ok">OK</td></tr>
-              <tr><td class="name"><a href="/file_missing_hackathon1/archive.html">ARCHIVE.HTM</a></td><td class="type">PAGE</td><td class="status-ok">OK</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <table>
+          <thead>
+            <tr><th scope="col">NAME</th><th scope="col">TYPE</th><th scope="col">SIZE</th><th scope="col">STATUS</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="name"><a href="/about.html">ABOUT.HTM</a></td><td class="type">PAGE</td><td class="size">1,024</td><td class="status-ok">OK</td></tr>
+            <tr><td class="name"><a href="/notes.html">NOTES.HTM</a></td><td class="type">PAGE</td><td class="size">1,024</td><td class="status-ok">OK</td></tr>
+            <tr><td class="name"><a href="/archive.html">ARCHIVE.HTM</a></td><td class="type">PAGE</td><td class="size">1,024</td><td class="status-ok">OK</td></tr>
+          </tbody>
+        </table>
       </noscript>
-    </section>
 
-    <!-- File detail inspector -->
-    <div id="file-detail" class="file-detail" role="region" aria-label="File inspector" aria-live="polite">
-      <strong id="file-detail-name"></strong>
-      <pre id="file-detail-content"></pre>
-      <div style="margin-top:var(--r2);display:flex;gap:var(--r2);flex-wrap:wrap;">
-        <button type="button" id="btn-restore" class="btn btn-success is-hidden">&#10003; Restore Shortcut</button>
-        <button type="button" id="btn-close-detail" class="btn">[ Close ]</button>
-      </div>
+      <p style="color:var(--amber-muted);font-size:0.82rem;margin-top:var(--r2);">
+        3 File(s) &nbsp; 3,072 bytes &nbsp; 362,496 bytes free<br>
+        All sectors intact. Drive C:\ healthy.
+      </p>
+    </main>
+
+    <!-- Function-key hint bar -->
+    <footer class="fkey-bar" aria-label="Keyboard shortcuts">
+      <span><strong>F1</strong> Help</span>
+      <span><strong>F3</strong> Dir</span>
+      <span><strong>F10</strong> Home</span>
+    </footer>
+
+    <!-- OS status bar -->
+    <div class="os-status" role="contentinfo" aria-label="Status bar">
+      <span>ASTRA-97 Family PC — Ready</span>
+      <span>C:\HOME\</span>
     </div>
-
-    <!-- Action row -->
-    <div class="action-row" role="group" aria-label="Recovery options">
-      <span>Abort, Retry, Fail?</span>
-      <button type="button" class="link-btn" id="btn-abort">[ Abort ]</button>
-      <button type="button" class="btn" id="btn-retry">[ Retry ]</button>
-      <a href="#survivors" class="link-btn" id="btn-fail">[ Fail ]</a>
-    </div>
-    <div id="live-arb" class="visually-hidden" aria-live="polite" role="status"></div>
-
-    <!-- Terminal console -->
-    <section class="terminal" id="terminal" aria-label="Recovery terminal">
-      <div class="terminal-header">ASTRA-97 RECOVERY TERMINAL — Type HELP for commands</div>
-      <div id="terminal-out" class="terminal-log" role="log" aria-live="polite" aria-label="Terminal output"></div>
-      <form id="prompt-form" class="terminal-prompt-row" onsubmit="return false;">
-        <label for="cmd-input" class="terminal-prompt-label" id="prompt-label">C:\&gt;</label>
-        <input type="text" id="cmd-input" class="terminal-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-label="Command input" placeholder="type a command...">
-        <button type="submit" class="btn" style="min-height:44px;">Enter</button>
-      </form>
-      <div class="terminal-buttons" role="group" aria-label="Quick commands">
-        <button type="button" class="btn cmd-btn" data-cmd="DIR">DIR</button>
-        <button type="button" class="btn cmd-btn" data-cmd="TYPE README.TXT">README</button>
-        <button type="button" class="btn cmd-btn" data-cmd="HELP" id="cmd-help">HELP</button>
-        <button type="button" class="btn cmd-btn" data-cmd="UNDELETE">UNDELETE</button>
-        <button type="button" class="btn cmd-btn" data-cmd="HOME">HOME</button>
-        <button type="button" class="btn cmd-btn" data-cmd="CLS">CLS</button>
-        <button type="button" class="btn" id="sound-btn" aria-pressed="false" title="Toggle retro PC speaker beeps">SOUND OFF</button>
-      </div>
-    </section>
-
-    <!-- 404 Dino Run -->
-    <section class="dino-game" id="dino-game" aria-labelledby="dino-heading">
-      <h2 id="dino-heading">404 DINO RUN — THE PAGE THAT RAN AWAY</h2>
-      <p class="dino-subtitle">A tiny survivor from the missing directory. Jump the broken layouts and error bars.</p>
-      <div class="dino-hud" aria-label="Game scores">
-        <span id="dino-score">SCORE: 0</span>
-        <span id="dino-best">BEST: 0</span>
-        <span id="dino-state">STATUS: READY</span>
-      </div>
-      <div class="dino-canvas-wrap">
-        <canvas id="dinoCanvas" width="880" height="170" role="img" aria-label="Dino Run game area. The dinosaur is made from connected 404 digits. Avoid the error-bar obstacles by jumping.">
-          Your browser does not support the canvas game. Use the Jump button and keyboard controls if the game is available.
-        </canvas>
-      </div>
-      <div class="dino-controls" role="group" aria-label="Dino Run controls">
-        <button type="button" class="btn btn-success" id="dino-start">START GAME</button>
-        <button type="button" class="btn" id="dino-jump">JUMP</button>
-        <button type="button" class="btn" id="dino-pause" aria-pressed="false">PAUSE</button>
-        <button type="button" class="btn" id="dino-restart">RESTART</button>
-      </div>
-      <p class="dino-help">Jump: Space / ↑ / W or JUMP · Pause: P · Restart: R. Start the game before jumping. Keyboard shortcuts are disabled while typing in the terminal or another input.</p>
-      <div id="dino-live" class="dino-live" role="status" aria-live="polite">Ready. Press START GAME when you are prepared.</div>
-    </section>
-  </div>
-
-  <!-- Function-key hint bar -->
-  <footer class="fkey-bar" aria-label="Keyboard shortcuts">
-    <span><strong>F1</strong> Help</span>
-    <span><strong>F3</strong> Dir</span>
-    <span><strong>F5</strong> Retry</span>
-    <span><strong>F10</strong> Home</span>
-    <span><strong>/</strong> Focus prompt</span>
-    <span><strong>Esc</strong> Clear/Close</span>
-    <button type="button" class="fkey-about" id="btn-about" aria-haspopup="dialog" aria-controls="about-overlay">About</button>
-  </footer>
-
-  <!-- About panel -->
-  <div class="about-overlay is-hidden" id="about-overlay" role="presentation">
-    <div class="about-panel" role="dialog" aria-modal="true" aria-labelledby="about-title" aria-describedby="about-description" tabindex="-1" id="about-panel">
-      <h2 class="about-title" id="about-title">
-        <span>ASTRA-97 Recovery OS</span>
-        <button type="button" class="btn" id="btn-close-about" aria-label="Close About panel">[ Close ]</button>
-      </h2>
-      <div class="about-content" id="about-description">
-        <p>ASTRA-97 Recovery OS is a nostalgic 1997 computer operating system that helps visitors recover when a requested page is missing.</p>
-        <p>Its purpose is to turn a traditional 404 error into an interactive, entertaining, and helpful experience.</p>
-        <p><strong>Core features:</strong></p>
-        <ul>
-          <li>Retro terminal</li>
-          <li>File explorer</li>
-          <li>Hidden interactions</li>
-          <li>404 Dino Run</li>
-        </ul>
-        <p>This website was created as a hackathon project.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- OS status bar -->
-  <div class="os-status" role="contentinfo" aria-label="Status bar">
-    <span id="status-left">ASTRA-97 Recovery OS</span>
-    <span id="status-right">Press HELP or F1</span>
   </div>
 
   <!-- Recovery OS scripts -->
-  <script src="/file_missing_hackathon1/script.js"></script>
+  <script src="/script.js"></script>
 </body>
 </html>
